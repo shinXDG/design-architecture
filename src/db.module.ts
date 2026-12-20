@@ -14,7 +14,7 @@ export const PG_POOL = 'PG_POOL';
       useFactory: () =>
         new Pool({
           connectionString:
-            process.env.DATABASE_URL ?? 'postgres://wallet:wallet@localhost:5432/wallet',
+            process.env.DATABASE_URL ?? 'postgres://wallet:wallet@localhost:5433/wallet',
         }),
     },
   ],

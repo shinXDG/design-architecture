@@ -1,4 +1,11 @@
 import 'reflect-metadata';
+
+// Nạp biến môi trường từ .env (Node >= 20.12 có sẵn, không cần dotenv)
+try {
+  process.loadEnvFile();
+} catch {
+  // Không có .env thì dùng giá trị mặc định
+}
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 
