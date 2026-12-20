@@ -10,7 +10,10 @@
     "start:dev": "nest start --watch",
     "start": "node dist/main",
     "db:up": "docker compose up -d",
-    "test:e2e": "jest --config ./test/jest-e2e.json --runInBand"
+    "test:e2e": "jest --config ./test/jest-e2e.json --runInBand test/wallet",
+    "test:chang0": "jest --config ./test/jest-e2e.json --runInBand test/chang0",
+    "test:unit": "jest --config ./test/jest-unit.json",
+    "check:core": "node scripts/check-core.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.14",
