@@ -1,0 +1,37 @@
+{
+  "name": "vi-dien-tu-mini",
+  "version": "0.0.0",
+  "description": "Chặng 0: ví điện tử mini viết theo cách đơn giản nhất",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "build": "nest build",
+    "start:dev": "nest start --watch",
+    "start": "node dist/main",
+    "db:up": "docker compose up -d",
+    "test:e2e": "jest --config ./test/jest-e2e.json --runInBand"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.2.14",
+    "@nestjs/core": "^11.2.14",
+    "@nestjs/platform-express": "^11.2.14",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.24",
+    "@types/express": "^5.0.6",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "jest": "^30.5.2",
+    "supertest": "^7.3.2",
+    "ts-jest": "^29.4.15",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  },
+  "private": true
+}
