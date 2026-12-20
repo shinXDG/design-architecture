@@ -101,11 +101,6 @@ export class WalletsController {
   @HttpCode(200)
   async withdraw(@Param("id") id: string, @Body() body: { amount?: unknown }) {
     if (!isUuid(id)) throw fail(404, "WALLET_NOT_FOUND");
-    const { rows } = await this.db.query(
-      "SELECT id, owner, balance FROM wallets WHERE id = $1",
-      [id],
-    );
-    if (!rows[0]) throw fail(404, "WALLET_NOT_FOUND");
     const amount = body?.amount;
     // Phải là số nguyên VND dương (không nhận chuỗi, số lẻ), tối đa 50 triệu một lần
     if (
@@ -120,12 +115,18 @@ export class WalletsController {
     try {
       await client.query("BEGIN");
 
-      // Cộng thẳng trong SQL và lấy số dư mới luôn, không SELECT trước rồi cộng ở JS
+      // Trừ thẳng trong SQL, điều kiện balance >= $1 do DB kiểm tra nên không bị race
       const { rows } = await client.query(
         "UPDATE wallets SET balance = balance - $1 WHERE id = $2 AND balance >= $1 RETURNING id, owner, balance",
         [amount, id],
       );
-      if (!rows[0]) throw fail(404, "WALLET_NOT_FOUND"); // catch bên dưới sẽ ROLLBACK
+      if (!rows[0]) {
+        // Không có dòng nào được cập nhật: hoặc ví không tồn tại, hoặc không đủ tiền
+        const { rowCount } = await client.query("SELECT 1 FROM wallets WHERE id = $1", [id]);
+        throw rowCount
+          ? fail(422, "INSUFFICIENT_FUNDS")
+          : fail(404, "WALLET_NOT_FOUND"); // catch bên dưới sẽ ROLLBACK
+      }
 
       await client.query(
         "INSERT INTO transactions(wallet_id, type, amount, balance_after) VALUES ($1, 'WITHDRAW', $2, $3)",
@@ -136,7 +137,7 @@ export class WalletsController {
       return rows[0];
     } catch (e) {
       await client.query("ROLLBACK");
-      throw fail(422, "INSUFFICIENT_FUNDS");
+      throw e; // ném lại lỗi gốc: 404/422 giữ nguyên, lỗi DB thành 500
     } finally {
       client.release();
     }
@@ -155,7 +156,7 @@ export class WalletsController {
     if (!walletRows[0]) throw fail(404, "WALLET_NOT_FOUND");
 
     const { rows } = await this.db.query(
-      "SELECT type, amount, balance_after, transfer_id, created_at FROM transactions WHERE wallet_id = $1 ORDER BY created_at DESC",
+      "SELECT type, amount, balance_after, transfer_id, created_at FROM transactions WHERE wallet_id = $1 ORDER BY id DESC",
       [id],
     );
     if (!rows[0]) return [];
