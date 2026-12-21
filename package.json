@@ -11,9 +11,10 @@
     "start": "node dist/main",
     "db:up": "docker compose up -d",
     "test:e2e": "jest --config ./test/jest-e2e.json --runInBand test/wallet",
-    "test:chang0": "jest --config ./test/jest-e2e.json --runInBand test/chang0",
     "test:unit": "jest --config ./test/jest-unit.json",
-    "check:core": "node scripts/check-core.mjs"
+    "check:core": "node scripts/check-core.mjs",
+    "cli": "ts-node --transpile-only src/cli.ts",
+    "relay": "ts-node --transpile-only src/relay.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.14",
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.24",
+    "@nestjs/testing": "^11.2.14",
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
     "@types/node": "^22.20.8",

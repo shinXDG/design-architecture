@@ -5,7 +5,12 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 
 const SRC = resolve('src');
-const FORBIDDEN = [/^@nestjs\//, /^pg$/, /^pg\//, /^express$/, /^typeorm/, /^@prisma\//, /^prisma/];
+const FORBIDDEN = [
+  /^@nestjs\//, /^pg$/, /^pg\//, /^express$/, /^typeorm/, /^@prisma\//, /^prisma/,
+  // Chặng 2: gửi email, đọc tham số dòng lệnh, message broker cũng là hạ tầng
+  /^nodemailer/, /^@sendgrid\//, /^commander$/, /^yargs/, /^kafkajs$/, /^ioredis$/, /^redis$/, /^@aws-sdk\//,
+  /^node:child_process$/, /^child_process$/,
+];
 
 const walk = (dir) =>
   readdirSync(dir).flatMap((name) => {
