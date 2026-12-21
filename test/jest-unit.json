@@ -4,5 +4,7 @@
   "roots": ["<rootDir>/src"],
   "testEnvironment": "node",
   "testRegex": "\\.spec\\.ts$",
-  "transform": { "^.+\\.ts$": "ts-jest" }
+  "transform": {
+    "^.+\\.ts$": ["ts-jest", { "tsconfig": "<rootDir>/tsconfig.spec.json" }]
+  }
 }

@@ -1,0 +1,9 @@
+{
+  // Chỉ dùng cho unit test (test/jest-unit.json).
+  // isolatedModules: ts-jest dịch từng file riêng, bỏ kiểm tra kiểu nên chạy nhanh hơn ~2 lần.
+  // Kiểm tra kiểu vẫn do `npx tsc --noEmit` (tsconfig.json) đảm nhận.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "isolatedModules": true
+  }
+}

@@ -1,10 +1,8 @@
-import { Module } from '@nestjs/common';
-import { DbModule } from './db.module';
-import { WalletsController } from './wallets.controller';
-import { TransfersController } from './transfers.controller';
+import { Module } from "@nestjs/common";
+import { DbModule } from "./db.module";
+import { WalletModule } from "./wallet/wallet.module";
 
 @Module({
-  imports: [DbModule],
-  controllers: [WalletsController, TransfersController],
+  imports: [DbModule, WalletModule],
 })
 export class AppModule {}
