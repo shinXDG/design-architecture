@@ -20,3 +20,6 @@ export class DailyLimitExceeded extends DomainError {
 export class InvalidOwner extends DomainError {
   readonly code = "INVALID_OWNER";
 }
+export class InvalidEmail extends DomainError {
+  readonly code = "INVALID_EMAIL";
+}

@@ -7,6 +7,7 @@ import {
   TransferUseCase,
 } from "../ports/in/TransferUseCase";
 import { UnitOfWork } from "../ports/out/UnitOfWork";
+import { buildTransferEmails } from "./TransferEmails";
 
 export class TransferService implements TransferUseCase {
   constructor(private readonly unitOfWork: UnitOfWork) {}
@@ -24,7 +25,7 @@ export class TransferService implements TransferUseCase {
     const transferId = crypto.randomUUID();
     const fee = calculateTransferFee(amount);
 
-    return this.unitOfWork.run(async ({ wallets, ledger }) => {
+    return this.unitOfWork.run(async ({ wallets, ledger, outbox }) => {
       // Khoá CẢ HAI ví trong một lần, theo thứ tự id (adapter lo phần này).
       // Nhờ vậy A→B và B→A chạy cùng lúc chỉ xếp hàng chờ nhau, không deadlock.
       const locked = await wallets.findByIdsForUpdate([fromId, toId]);
@@ -63,7 +64,17 @@ export class TransferService implements TransferUseCase {
         transferId,
       });
 
-      return { transferId, amount, fee, from: fromAfter, to: toAfter };
+      const result = { transferId, amount, fee, from: fromAfter, to: toAfter };
+
+      // Email báo chuyển tiền: GHI vào outbox trong CÙNG transaction, chưa gửi.
+      // Tiền đi thì email chắc chắn có trong outbox; ghi outbox lỗi thì cả lần chuyển bị huỷ.
+      // Relay (tiến trình khác) mới gửi thật.
+      const emails = await wallets.findEmails([fromId, toId]);
+      for (const message of buildTransferEmails(result, emails)) {
+        await outbox.append(message);
+      }
+
+      return result;
     });
   }
 }

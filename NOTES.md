@@ -204,3 +204,24 @@ Dẫn chứng anemic:
 - **Một khác biệt nhỏ với Chặng 0, chưa có test nào kiểm tra:** tự chuyển cho chính mình *với* `amount` là chuỗi trả 400 `INVALID_AMOUNT` thay vì 422 `SAME_WALLET`. Lý do: controller kiểm tra kiểu trước khi service kiểm tra cùng ví.
 - **`test/jest-unit.json` đã sửa:** trỏ ts-jest tới `tsconfig.spec.json` (`isolatedModules: true`) để unit test chạy dưới 1 giây (khoảng 0,5 giây thay vì khoảng 1,1 giây). Đổi lại, lúc chạy test không kiểm tra kiểu; kiểm tra kiểu do `npx tsc --noEmit` đảm nhận.
 - **`test:chang0` giờ đỏ 4 test**, và đây là điều đúng: các test đó yêu cầu chuyển tiền không có phí.
+
+# Ghi chú chặng 2
+# Câu trả lời bước 1
+1. Email server chậm 30 giây thì request chuyển tiền chậm 1 phút do phải đợi send email
+2. Email server sập thì API trả về lỗi 500. Tiền đã được chuyển. Người dùng thấy báo lỗi sẽ ấn chuyển tiền lại và cứ thế tiền của họ bị âm thầm chuyển đi.
+3. Tiến trình bị kill giữa COMMIT và send: sau khi khởi động lại, không có dấu vết nào cho biết "email này chưa gửi" nên không biết ai gửi lại.
+4. Trường hợp khách nhận mail chuyển tiền thành công nhưng giao dịch lại bị ROLLBACK khi: lỗi lúc commit, mất kết nối DB. Email gửi đi rồi thì không thu hồi được
+
+Kết luận: cả hai vị trí đặt send đều hỏng, mỗi vị trí hỏng theo một cách. Bạn cần thứ gì để "ghi nhận việc phải gửi email" nguyên tử cùng với việc trừ và cộng tiền
+
+## Nhận xét review Bước 1
+
+| Câu | Đánh giá | Cần sửa / bổ sung |
+|---|---|---|
+| 1 | ⚠️ Sai số, thiếu ý chính | Code thử gọi `send` **một lần** với bản chậm 30 giây, nên request chậm thêm khoảng **30 giây**, không phải 1 phút. Ý chính bị thiếu: khi `send` nằm **trong** `run()`, transaction còn mở suốt 30 giây đó. Khoá `FOR UPDATE` trên **cả hai ví** bị giữ, và **một kết nối của pool** bị chiếm. Các giao dịch khác chạm vào hai ví này phải xếp hàng. Pool `pg` mặc định có 10 kết nối, nên 10 lần chuyển tiền cùng lúc là treo cả app, kể cả `GET /wallets/:id`. Một hệ thống bên ngoài chậm kéo sập hệ thống của mình. |
+| 2 | ✅ Tốt | Có thể thêm: khách bấm lại thì bị trừ hai lần **kể cả phí**. Gốc rễ là chuyển tiền **không idempotent**: chưa có cách nhận ra "đây là lần bấm lại của cùng một yêu cầu". |
+| 3 | ✅ Đúng ý chính | Thêm: (a) email mất **vĩnh viễn**, thiết kế này là *at-most-once* (tối đa một lần, có thể không lần nào); (b) phía khách cũng mất kết nối, không biết tiền đã chuyển hay chưa. Lỗi giống câu 2, nhưng còn tệ hơn vì không có phản hồi nào. |
+| 4 | ✅ Tốt | Trường hợp tinh tế nên thêm: `send` báo lỗi (ví dụ timeout phía mình) **nhưng SMTP đã nhận email**. Transaction ROLLBACK, email vẫn tới khách. Hệ quả ngược lại (gửi trùng) sẽ quay lại ở câu thiết kế 3 (at-least-once). |
+| Kết luận | ❌ Chưa trả lời | Đang chép lại câu hỏi gợi ý. Cần tự viết 1–2 câu trả lời. Gợi ý: thứ duy nhất được ghi nguyên tử cùng tiền là **các dòng trong database**. |
+
+Trình bày: `# Ghi chú chặng 2` và `# Câu trả lời bước 1` cùng là heading cấp 1. Phần con nên là `##`, giống phần Chặng 1.

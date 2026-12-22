@@ -14,7 +14,7 @@ describe("tạo ví, xem ví, lịch sử giao dịch", () => {
 
   describe("CreateWalletService", () => {
     it("tạo ví số dư 0, tên chủ ví được bỏ khoảng trắng hai đầu", async () => {
-      const wallet = await new CreateWalletService(store.walletRepo).create("  Bình  ");
+      const wallet = await new CreateWalletService(store.walletRepo).create("  Bình  ", null);
 
       expect(wallet.owner).toBe("Bình");
       expect(wallet.balance).toBe(0);
@@ -23,7 +23,7 @@ describe("tạo ví, xem ví, lịch sử giao dịch", () => {
 
     it.each(["", "   "])("tên rỗng (%p) thì báo InvalidOwner, không tạo ví", async (owner) => {
       await expect(
-        new CreateWalletService(store.walletRepo).create(owner),
+        new CreateWalletService(store.walletRepo).create(owner, null),
       ).rejects.toThrow(InvalidOwner);
       expect(store.wallets.size).toBe(0);
     });

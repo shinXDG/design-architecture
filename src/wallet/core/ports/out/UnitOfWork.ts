@@ -1,4 +1,5 @@
 import { LedgerRepository } from "./LedgerRepository";
+import { OutboxRepository } from "./OutboxRepository";
 import { WalletRepository } from "./WalletRepository";
 
 export const UNIT_OF_WORK = Symbol("UnitOfWork");
@@ -7,6 +8,7 @@ export const UNIT_OF_WORK = Symbol("UnitOfWork");
 export interface TransactionalRepositories {
   wallets: WalletRepository;
   ledger: LedgerRepository;
+  outbox: OutboxRepository;
 }
 
 /**

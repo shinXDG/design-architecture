@@ -10,6 +10,7 @@ const STATUS_BY_CODE: Record<string, number> = {
   SAME_WALLET: 422,
   INSUFFICIENT_FUNDS: 422,
   DAILY_LIMIT_EXCEEDED: 422,
+  INVALID_EMAIL: 400,
 };
 
 @Catch(DomainError)

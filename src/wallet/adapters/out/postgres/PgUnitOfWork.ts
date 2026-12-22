@@ -5,6 +5,7 @@ import {
 } from "../../../core/ports/out/UnitOfWork";
 import { PgLedgerRepository } from "./PgLedgerRepository";
 import { PgWalletRepository } from "./PgWalletRepository";
+import { PgOutboxRepository } from "./PgOutboxRepository";
 
 /** Mỗi lần run: lấy một client riêng, BEGIN, gắn repository vào client đó, COMMIT hoặc ROLLBACK. */
 export class PgUnitOfWork implements UnitOfWork {
@@ -19,6 +20,7 @@ export class PgUnitOfWork implements UnitOfWork {
       const result = await work({
         wallets: new PgWalletRepository(client),
         ledger: new PgLedgerRepository(client),
+        outbox: new PgOutboxRepository(client),
       });
       await client.query("COMMIT");
       return result;

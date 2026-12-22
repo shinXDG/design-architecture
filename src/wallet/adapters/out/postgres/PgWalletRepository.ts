@@ -12,10 +12,10 @@ const toWallet = (r: WalletRow) => new Wallet(r.id, r.owner, r.balance);
 export class PgWalletRepository implements WalletRepository {
   constructor(private readonly db: Pool | PoolClient) {}
 
-  async create(owner: string): Promise<Wallet> {
+  async create(owner: string, email: string | null): Promise<Wallet> {
     const { rows } = await this.db.query<WalletRow>(
-      "INSERT INTO wallets(owner) VALUES ($1) RETURNING id, owner, balance",
-      [owner],
+      "INSERT INTO wallets(owner, email) VALUES ($1, $2) RETURNING id, owner, balance",
+      [owner, email],
     );
     return toWallet(rows[0]);
   }
@@ -35,6 +35,14 @@ export class PgWalletRepository implements WalletRepository {
       [ids],
     );
     return rows.map(toWallet);
+  }
+
+  async findEmails(ids: string[]): Promise<Map<string, string>> {
+    const { rows } = await this.db.query<{ id: string; email: string }>(
+      "SELECT id, email FROM wallets WHERE id = ANY($1::uuid[]) AND email IS NOT NULL",
+      [ids],
+    );
+    return new Map(rows.map((r) => [r.id, r.email]));
   }
 
   async save(wallet: Wallet): Promise<void> {

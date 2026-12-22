@@ -1,4 +1,4 @@
-import { InsufficientFunds, InvalidAmount, InvalidOwner } from "./error";
+import { InsufficientFunds, InvalidAmount, InvalidEmail, InvalidOwner } from "./error";
 
 const MAX_AMOUNT_PER_TRANSACTION = 50_000_000; // tối đa 50 triệu mỗi lần nạp/rút
 
@@ -16,6 +16,19 @@ export function assertValidAmount(amount: number): void {
 export function normalizeOwner(owner: string): string {
   const trimmed = owner.trim();
   if (!trimmed) throw new InvalidOwner();
+  return trimmed;
+}
+
+/**
+ * Dạng x@y.z: mỗi phần có ít nhất một ký tự, không chứa khoảng trắng hay thêm '@'.
+ * Cố ý đơn giản: chỉ chặn lỗi gõ rõ ràng. Email có thật hay không thì chỉ gửi thử mới biết.
+ */
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Email của ví: bỏ khoảng trắng hai đầu, phải có dạng x@y.z. Trả về email đã chuẩn hoá. */
+export function normalizeEmail(email: string): string {
+  const trimmed = email.trim();
+  if (!EMAIL_PATTERN.test(trimmed)) throw new InvalidEmail();
   return trimmed;
 }
 

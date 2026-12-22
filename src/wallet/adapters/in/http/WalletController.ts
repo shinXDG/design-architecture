@@ -81,11 +81,19 @@ export class WalletController {
     private readonly getHistoryQuery: GetHistoryQuery,
   ) {}
 
-  // POST /wallets   body: { owner }  -> 201 { id, owner, balance }
+  // POST /wallets   body: { owner, email? }  -> 201 { id, owner, balance }  (KHÔNG trả email)
   @Post()
-  async create(@Body() body: { owner?: unknown }) {
+  async create(@Body() body: { owner?: unknown; email?: unknown }) {
     if (typeof body?.owner !== "string") throw fail(400, "INVALID_OWNER");
-    return toWalletResponse(await this.createWalletUseCase.create(body.owner));
+    // Kiểu dữ liệu là việc của HTTP: undefined/null = không có email; 123, true, [...] = sai.
+    // Luật định dạng email do domain (normalizeEmail) kiểm tra.
+    const email = body.email ?? null;
+    if (email !== null && typeof email !== "string") {
+      throw fail(400, "INVALID_EMAIL");
+    }
+    return toWalletResponse(
+      await this.createWalletUseCase.create(body.owner, email),
+    );
   }
 
   // GET /wallets/:id  -> 200 { id, owner, balance }

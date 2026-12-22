@@ -10,3 +10,4 @@ services:
     volumes:
       # Tự tạo bảng ở lần chạy đầu tiên
       - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/002-chang-2.sql:/docker-entrypoint-initdb.d/02-chang-2.sql:ro

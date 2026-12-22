@@ -1,5 +1,11 @@
-import { DomainError, InsufficientFunds, InvalidAmount, InvalidOwner } from "./error";
-import { normalizeOwner, Wallet } from "./Wallet";
+import {
+  DomainError,
+  InsufficientFunds,
+  InvalidAmount,
+  InvalidEmail,
+  InvalidOwner,
+} from "./error";
+import { normalizeEmail, normalizeOwner, Wallet } from "./Wallet";
 
 const newWallet = (balance: number) => new Wallet("w-1", "An", balance);
 
@@ -127,6 +133,35 @@ describe("Wallet", () => {
 
     it.each(["", "   ", "\t\n"])("tên rỗng (%p) thì báo InvalidOwner", (owner) => {
       expect(() => normalizeOwner(owner)).toThrow(InvalidOwner);
+    });
+  });
+
+  describe("normalizeEmail", () => {
+    it.each([
+      ["an@vi.vn", "an@vi.vn"],
+      ["  an@vi.vn  ", "an@vi.vn"], // bỏ khoảng trắng hai đầu
+      ["\tan@vi.vn\n", "an@vi.vn"],
+      ["an.nguyen+vi@mail.example.com", "an.nguyen+vi@mail.example.com"],
+      ["a@b.c", "a@b.c"],
+    ])("%p hợp lệ → %p", (raw, expected) => {
+      expect(normalizeEmail(raw)).toBe(expected);
+    });
+
+    it.each([
+      "", // chuỗi rỗng KHÔNG có nghĩa là "không có email"
+      "   ",
+      "an", // thiếu @
+      "an@", // thiếu phần sau @
+      "@vi.vn", // thiếu phần trước @
+      "an@vi", // thiếu dấu chấm sau @
+      "an @vi.vn", // khoảng trắng ở giữa
+      "an@vi .vn",
+      "an@@vi.vn", // hai dấu @
+      "an@vi@vn.vn",
+      "an@vi.", // thiếu phần sau dấu chấm
+      "an@.vn",
+    ])("%p → InvalidEmail", (raw) => {
+      expect(() => normalizeEmail(raw)).toThrow(InvalidEmail);
     });
   });
 });
