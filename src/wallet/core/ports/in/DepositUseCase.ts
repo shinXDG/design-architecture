@@ -10,5 +10,4 @@ export interface DepositCommand {
 /** Nạp tiền vào ví. Trả về ví sau khi nạp. */
 export interface DepositUseCase {
   deposit(command: DepositCommand): Promise<Wallet>;
-  withdraw(command: DepositCommand): Promise<Wallet>;
 }

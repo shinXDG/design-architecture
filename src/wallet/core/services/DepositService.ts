@@ -26,23 +26,4 @@ export class DepositService implements DepositUseCase {
       return updated;
     });
   }
-
-  async withdraw({ walletId, amount }: DepositCommand): Promise<Wallet> {
-    assertValidAmount(amount);
-
-    return this.unitOfWork.run(async ({ wallets, ledger }) => {
-      const [wallet] = await wallets.findByIdsForUpdate([walletId]);
-      if (!wallet) throw new WalletNotFound();
-
-      const updated = wallet.withdraw(amount);
-      await wallets.save(updated);
-      await ledger.append({
-        walletId,
-        type: "WITHDRAW",
-        amount,
-        balanceAfter: updated.balance,
-      });
-      return updated;
-    });
-  }
 }
